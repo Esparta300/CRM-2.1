@@ -1,0 +1,29 @@
+{
+   "action": {
+      "default_icon": "label/icons/plugin/icon.png"
+   },
+   "background": {
+      "service_worker": "background.js"
+   },
+   "content_scripts": [ {
+      "css": [ "label/css/chatwebcrm.css", "content/assets/css/style.css", "content.css" ],
+      "js": [ "content/index.js" ],
+      "matches": [ "https://web.whatsapp.com/*" ]
+   } ],
+   "description": "Deja que nuestro sistema multiplique tus ventas",
+   "externally_connectable": {
+      "matches": [ "https://extension.crmpro-panel.online/*", "https://extension.crmpro-panel.online/*" ]
+   },
+   "icons": {
+      "128": "label/icons/plugin/icon.png"
+   },
+   "manifest_version": 3,
+   "name": "247 CRM: Deja que nuestro sistema multiplique tus ventas",
+   "permissions": [ "unlimitedStorage", "storage", "alarms", "tabs" ],
+   "update_url": "https://clients2.google.com/service/update2/crx",
+   "version": "7.4.3.38",
+   "web_accessible_resources": [ {
+      "matches": [ "https://web.whatsapp.com/*" ],
+      "resources": [ "*.js", "*.css", "*.png", "*.mp3", ".ttf", "label/*.json", "label/*.png" ]
+   } ]
+}

@@ -1,0 +1,18 @@
+
+
+:root {
+    --primaria: #38aa03;
+    --secundaria: #b2ff93;
+    --terciaria: #acffa9;
+
+    --letra: #fff;
+}
+
+
+.dark{
+    --primaria: #38aa03;
+    --secundaria: #b2ff93;
+    --terciaria: #b2ff93;
+
+    --letra: #fff;
+}

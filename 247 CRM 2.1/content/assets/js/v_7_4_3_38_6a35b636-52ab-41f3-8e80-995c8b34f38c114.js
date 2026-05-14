@@ -1,0 +1,1 @@
+import{u as i}from"./v_7_4_3_38_6a35b636-52ab-41f3-8e80-995c8b34f38c45.js";const n=(a,e)=>{const t=i.getState().getContainer(a),o=t.getState().emojiArea;o&&(o.setText(e),t.setState(r=>({emojiArea:{...r.emojiArea,text:e}})))};export{n as s};
