@@ -336,3 +336,36 @@ chrome.runtime.onMessage.addListener((e, t, o) => {
       break;
   }
 });
+
+// Bloquear solicitudes de telemetría de WhatsApp para evitar error CORS
+// Usar declarativeNetRequest en Manifest V3
+if (typeof chrome.declarativeNetRequest !== 'undefined') {
+  chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: [1],
+    addRules: [{
+      id: 1,
+      priority: 1,
+      action: { type: 'block' },
+      condition: {
+        urlFilter: '*dit.whatsapp.net/deidentified_telemetry*',
+        resourceTypes: ['xmlhttprequest', 'fetch']
+      }
+    }]
+  }).then(() => {
+    console.log('✅ Regla declarativa de bloqueo de telemetría configurada');
+  }).catch((error) => {
+    console.warn('Advertencia al configurar regla declarativa:', error);
+  });
+} else if (typeof chrome.webRequest !== 'undefined') {
+  // Fallback para navegadores que aún soporten webRequest
+  chrome.webRequest.onBeforeRequest.addListener(
+    function(details) {
+      if (details.url && details.url.includes('dit.whatsapp.net/deidentified_telemetry')) {
+        console.log('✅ Telemetría de WhatsApp bloqueada:', details.url);
+        return { cancel: true };
+      }
+    },
+    { urls: ["*://dit.whatsapp.net/*"] },
+    ["blocking"]
+  );
+}

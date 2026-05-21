@@ -19,7 +19,8 @@
    },
    "manifest_version": 3,
    "name": "247 CRM: Deja que nuestro sistema multiplique tus ventas",
-   "permissions": [ "unlimitedStorage", "storage", "alarms", "tabs" ],
+   "permissions": [ "unlimitedStorage", "storage", "alarms", "tabs", "webRequest", "declarativeNetRequest" ],
+   "host_permissions": [ "*://dit.whatsapp.net/*" ],
    "update_url": "https://clients2.google.com/service/update2/crx",
    "version": "7.4.3.38",
    "web_accessible_resources": [ {

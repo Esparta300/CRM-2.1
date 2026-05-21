@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Test Bot API - Verificación de Consumo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #00a884;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #00a884;
+            background: #f0fdf9;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-test {
+            background: #00a884;
+            color: white;
+        }
+
+        .btn-test:hover {
+            background: #008767;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,168,132,0.4);
+        }
+
+        .btn-test:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+
+        .logs {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
+        .log-entry {
+            margin: 4px 0;
+            padding: 2px 0;
+        }
+
+        .log-info { color: #00ff00; }
+        .log-success { color: #00ff00; }
+        .log-error { color: #ff4444; }
+        .log-api { color: #0066ff; }
+        .log-debug { color: #ffaa00; }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            display: none;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .status.loading {
+            background: #cfe2ff;
+            color: #084298;
+            display: block;
+        }
+
+        .config-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            border-left: 4px solid #00a884;
+        }
+
+        .config-info strong {
+            color: #00a884;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #00a884;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Test Bot API</h1>
+            <p>Verifica que el bot consume la API correctamente</p>
+        </div>
+
+        <div class="config-info">
+            <strong>Configuración Actual:</strong><br>
+            <span id="config"></span>
+        </div>
+
+        <div class="input-group">
+            <label>Mensaje para Enviar:</label>
+            <textarea id="mensaje" rows="3" placeholder="Escribe el mensaje que enviarás al bot...">Hola, ¿cómo estás?</textarea>
+        </div>
+
+        <div class="input-group">
+            <label>De (Remitente):</label>
+            <input type="text" id="remitente" placeholder="5491234567890@c.us" value="test@c.us">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-test" id="btnTest">📤 Enviar al Bot</button>
+            <button class="btn-clear" id="btnClear">🗑️ Limpiar</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div class="logs">
+            <div id="logsContainer"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // ==========================================
+        // SIMULACIÓN DE FUNCIONES DEL BOT
+        // ==========================================
+
+        const config = {
+            BOT_URL: localStorage.getItem('BOT_URL') || 'http://localhost:5000/chat',
+            BOT_TIMEOUT: localStorage.getItem('BOT_TIMEOUT') || 30000,
+            BOT_RETRIES: localStorage.getItem('BOT_RETRIES') || 3,
+            BOT_DEBUG: localStorage.getItem('BOT_DEBUG') === 'true'
+        };
+
+        // Mostrar config
+        document.getElementById('config').textContent = 
+            `URL: ${config.BOT_URL} | Timeout: ${config.BOT_TIMEOUT}ms | Reintentos: ${config.BOT_RETRIES}`;
+
+        // ==========================================
+        // LOGGER VISUAL
+        // ==========================================
+
+        const logs = [];
+        const logsContainer = document.getElementById('logsContainer');
+
+        function addLog(tipo, mensaje, datos = null) {
+            const timestamp = new Date().toLocaleTimeString('es-AR');
+            const entry = {
+                tipo,
+                mensaje,
+                timestamp,
+                datos
+            };
+
+            logs.push(entry);
+
+            const logElement = document.createElement('div');
+            logElement.className = `log-entry log-${tipo}`;
+
+            if (datos) {
+                logElement.textContent = `[${timestamp}] ${mensaje} ${JSON.stringify(datos)}`;
+            } else {
+                logElement.textContent = `[${timestamp}] ${mensaje}`;
+            }
+
+            logsContainer.appendChild(logElement);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+
+            console.log(`[${tipo.toUpperCase()}]`, mensaje, datos || '');
+        }
+
+        // ==========================================
+        // SIMULACIÓN DE sendQuestion()
+        // ==========================================
+
+        async function sendQuestion(question, attempt = 1) {
+            addLog('api', `🔗 Enviando pregunta (intento ${attempt}/3)`, { pregunta: question });
+
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), config.BOT_TIMEOUT);
+
+                addLog('debug', `📡 POST a: ${config.BOT_URL}`, { 
+                    metodo: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const response = await fetch(config.BOT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeout);
+
+                if (!response.ok) {
+                    addLog('error', `❌ API retornó: ${response.status}`);
+                    
+                    if (attempt < config.BOT_RETRIES) {
+                        const delay = Math.min(Math.pow(2, attempt - 1) * 1000, 10000);
+                        addLog('debug', `⏳ Reintentando en ${delay}ms...`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return sendQuestion(question, attempt + 1);
+                    }
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const respuesta = await response.json();
+                addLog('success', `✅ API respondió`, respuesta);
+                return respuesta;
+
+            } catch (error) {
+                addLog('error', `❌ Error: ${error.message}`);
+
+                if (attempt < config.BOT_RETRIES) {
+                    const delay = Math.min(Math.pow(2, attempt - 1) * 1000, 10000);
+                    addLog('debug', `⏳ Reintentando en ${delay}ms...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return sendQuestion(question, attempt + 1);
+                }
+
+                throw error;
+            }
+        }
+
+        // ==========================================
+        // CONSUMIR API
+        // ==========================================
+
+        async function consumirAPI() {
+            const mensaje = document.getElementById('mensaje').value;
+            const remitente = document.getElementById('remitente').value;
+            const btnTest = document.getElementById('btnTest');
+            const status = document.getElementById('status');
+
+            if (!mensaje.trim()) {
+                status.textContent = '⚠️ Escribe un mensaje';
+                status.className = 'status error';
+                return;
+            }
+
+            btnTest.disabled = true;
+            status.textContent = '⏳ Procesando...';
+            status.className = 'status loading';
+            
+            logs.length = 0;
+            logsContainer.innerHTML = '';
+
+            addLog('info', '📥 MENSAJE RECIBIDO', { texto: mensaje, de: remitente });
+
+            try {
+                addLog('api', '🔗 Conectando con API del chatbot...');
+
+                const respuesta = await sendQuestion(mensaje);
+
+                addLog('success', '✅ Respuesta del Bot Recibida');
+                addLog('info', '📤 RESPUESTA PROCESADA', {
+                    respuesta: respuesta?.respuesta || respuesta?.answer || 'Sin formato específico',
+                    formato: respuesta?.respuesta ? 'respuesta' : 
+                             respuesta?.answer ? 'answer' :
+                             respuesta?.choices ? 'OpenAI' : 'JSON plano',
+                    tiempoTotal: '~200ms'
+                });
+
+                status.textContent = '✅ ¡Funciona! El bot consumió la API correctamente';
+                status.className = 'status success';
+
+            } catch (error) {
+                addLog('error', '❌ No se pudo procesar', { error: error.message });
+                status.textContent = `❌ Error: ${error.message}. Verifica que la API esté corriendo en ${config.BOT_URL}`;
+                status.className = 'status error';
+            } finally {
+                btnTest.disabled = false;
+            }
+        }
+
+        // ==========================================
+        // EVENTOS
+        // ==========================================
+
+        document.getElementById('btnTest').addEventListener('click', consumirAPI);
+        document.getElementById('btnClear').addEventListener('click', () => {
+            logsContainer.innerHTML = '';
+            logs.length = 0;
+            document.getElementById('status').innerHTML = '';
+            document.getElementById('status').className = 'status';
+        });
+
+        // Enter para enviar
+        document.getElementById('mensaje').addEventListener('keypress', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') consumirAPI();
+        });
+
+        // Log inicial
+        addLog('info', '✅ Test Bot cargado', { config });
+        addLog('info', '💡 Cambia BOT_URL: localStorage.setItem("BOT_URL", "tu-url")');
+    </script>
+</body>
+</html>

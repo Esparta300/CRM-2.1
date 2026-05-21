@@ -1,3 +1,16 @@
+// ==========================================
+// BOT CONSUMER - INTEGRACIÓN AUTOMÁTICA
+// ==========================================
+(async () => {
+    try {
+        const { consumirChatbotAPI } = await import('./bot/consumer.js');
+        window.__botConsumer = { consumirChatbotAPI };
+        console.log('%c✅ Bot consumer cargado automáticamente', 'color: #00a884; font-weight: bold;');
+    } catch (error) {
+        console.error('[BOT] Error al cargar consumer:', error);
+    }
+})();
+
 function __vitePreload(baseModule, deps, importerUrl) {
     let promise = Promise.resolve();
     if (deps && deps.length > 0) {
